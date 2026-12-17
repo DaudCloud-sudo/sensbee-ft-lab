@@ -1,0 +1,17 @@
+{"t": 12.97, "kind": "timing", "dcs": {"ttl": 6, "loop_wait": 1, "retry_timeout": 2, "maximum_lag_on_failover": 1048576, "synchronous_mode": true, "synchronous_mode_strict": false, "postgresql": {"use_pg_rewind": true, "parameters": {"wal_level": "replica", "hot_standby": "on", "max_wal_senders": 10, "max_replication_slots": 10, "wal_log_hints": "on"}}}}
+{"t": 13.28, "kind": "cluster", "phase": "start", "members": "pg1:Leader:running:0;pg2:Sync Standby:streaming:0;pg3:Replica:streaming:0"}
+{"t": 10.52, "kind": "fault", "action": "kill_primary", "node": "pg1"}
+{"t": 30.94, "kind": "new_leader", "node": "pg2"}
+{"t": 31.1, "kind": "restore", "node": "pg1"}
+{"t": 35.21, "kind": "fault", "action": "kill_sync_standby", "node": "pg3"}
+{"t": 39.56, "kind": "cluster", "phase": "sync_standby_down", "members": "pg1:Sync Standby:streaming:0;pg2:Leader:running:0;pg3:Replica:streaming:0"}
+{"t": 43.23, "kind": "restore", "node": "pg3"}
+{"t": 50.22, "kind": "fault", "action": "kill_etcd", "node": "etcd1"}
+{"t": 60.22, "kind": "restore", "node": "etcd1"}
+{"t": 68.56, "kind": "fault", "action": "isolate_primary", "node": "pg2"}
+{"t": 88.75, "kind": "isolation", "node": "pg2", "old_primary_read_only_at": 72.87, "new_leader_at": null, "samples_with_two_primaries": 0}
+{"t": 88.8, "kind": "restore", "node": "pg2"}
+{"t": 275.24, "kind": "cluster", "phase": "end", "converged": false, "members": "pg1:Leader:running:0;pg3:Sync Standby:streaming:0"}
+{"kind": "writer_result", "sent": 2201, "acknowledged": 2201, "stored": 2201, "acked_but_lost": [], "stored_not_acked": 0, "errors": {"OperationalError": 168}, "write_gaps_over_500ms": [{"from_s": 10.152, "to_s": 30.459, "gap_s": 20.31}, {"from_s": 34.851, "to_s": 35.96, "gap_s": 1.11}, {"from_s": 68.251, "to_s": 89.292, "gap_s": 21.04}], "longest_single_write_ms": 20990}
+{"kind": "writer_verdict", "passed": true}
+{"kind": "test_summary", "passed": false}

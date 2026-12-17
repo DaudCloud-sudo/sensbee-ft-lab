@@ -1,0 +1,1 @@
+TTL=6 proposals/postgres-ft/patroni/failover-test.sh

@@ -1,0 +1,10 @@
+{"at": "2026-12-15T10:52:36.442417+00:00", "kind": "plan", "case": "db-mqtt-outage", "target": "http://127.0.0.1:18080", "fixture_prefix": "lab-db", "max_write_posts": 0, "max_concurrent_clients": 40, "max_case_seconds": 60, "max_fault_repeats": 2, "min_disk_gib": 3, "min_available_ram_gib": 1}
+{"at": "2026-12-15T10:52:36.688206+00:00", "kind": "resources", "free_bytes": {"<lab>": 297917079552}, "available_ram_bytes": 3074899968}
+{"at": "2026-12-15T10:52:36.763769+00:00", "kind": "container_state", "rows": ["sb-postgres running 0 false healthy", "sb-sensbee running 0 false none", "sb-service-mosquitto running 0 false none", "sb-service-transform running 0 false none"]}
+{"at": "2026-12-15T10:52:38.808092+00:00", "kind": "container_resources", "samples": ["sensbee-lab-07f7f82b-sb-postgres-1 2.05% 34.95MiB / 7.75GiB", "sensbee-lab-07f7f82b-sb-sensbee-1 0.20% 22.12MiB / 7.75GiB", "sensbee-lab-07f7f82b-sb-service-mosquitto-1 0.09% 18.62MiB / 7.75GiB", "sensbee-lab-07f7f82b-sb-service-transform-1 0.00% 16.66MiB / 7.75GiB"]}
+{"at": "2026-12-15T10:52:38.841542+00:00", "kind": "fixture", "name": "lab-db-c7c3d352f135", "sensor_id": "905bda61-75f1-4422-b086-e241052e6ca7", "derived_table": "s_905bda6175f14422b086e241052e6ca7"}
+{"at": "2026-12-15T10:52:42.147973+00:00", "kind": "fault", "action": "kill", "service": "sb-postgres"}
+{"at": "2026-12-15T10:52:55.396669+00:00", "kind": "fault", "action": "start", "service": "sb-postgres", "down_s": 10.17, "healthy_after_s": 3.08}
+{"at": "2026-12-15T10:53:06.476084+00:00", "kind": "db_mqtt_result", "phases": {"before": {"sent": 5, "stored": 5, "duplicates": []}, "during": {"sent": 20, "stored": 0, "duplicates": []}, "after": {"sent": 5, "stored": 5, "duplicates": []}}, "backend": {"service": "sb-sensbee", "status": "running", "restarts": 0, "started_at": "2026-12-15T10:43:27.733648551Z"}}
+{"at": "2026-12-15T10:53:06.482459+00:00", "kind": "cleanup", "sensor_id": "905bda61-75f1-4422-b086-e241052e6ca7", "retained_sensor": true, "key_revoke_failures": []}
+{"at": "2026-12-15T10:53:06.482483+00:00", "kind": "test_summary", "passed": false}

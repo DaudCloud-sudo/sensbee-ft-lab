@@ -1,0 +1,8 @@
+# LAB VARIANT: the official pin built with the cargo feature cache_sync (SensBee's existing synchronized cache,
+# which the official build leaves off). Use scripts/proto.sh cachesync, never by hand.
+services:
+  sb-sensbee:
+    build:
+      context: ./source-cachesync
+      labels:
+        org.opencontainers.image.revision: ${SENSBEE_PIN}+cache_sync

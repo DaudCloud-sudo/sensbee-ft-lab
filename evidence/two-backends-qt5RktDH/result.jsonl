@@ -1,0 +1,17 @@
+{"at": "2026-12-16T14:47:20.596941+00:00", "kind": "plan", "case": "two-backends", "target": "http://127.0.0.1:18080", "fixture_prefix": "lab-multi", "max_write_posts": 12, "max_concurrent_clients": 1, "max_case_seconds": 60, "max_fault_repeats": 2, "min_disk_gib": 3, "min_available_ram_gib": 1}
+{"at": "2026-12-16T14:47:20.755370+00:00", "kind": "resources", "free_bytes": {"<lab>": 6061006848, "/var/lib/docker": 13129457664}, "available_ram_bytes": 2964606976}
+{"at": "2026-12-16T14:47:21.087778+00:00", "kind": "container_state", "rows": ["sb-postgres running 0 false healthy", "sb-sensbee running 0 false none", "sb-service-mosquitto running 0 false none", "sb-service-transform running 0 false none"]}
+{"at": "2026-12-16T14:47:23.172020+00:00", "kind": "container_resources", "samples": ["sensbee-lab-a51486ed-sb-postgres-1 0.02% 30.5MiB / 7.469GiB", "sensbee-lab-a51486ed-sb-sensbee-1 0.21% 25.53MiB / 7.469GiB", "sensbee-lab-a51486ed-sb-service-mosquitto-1 0.05% 2.625MiB / 7.469GiB", "sensbee-lab-a51486ed-sb-service-transform-1 0.00% 28.16MiB / 7.469GiB"]}
+{"at": "2026-12-16T14:47:23.226460+00:00", "kind": "fixture", "name": "lab-multi-be1ab44d7808", "sensor_id": "b9fee905-1fe7-402d-910f-776939d27a68", "derived_table": "s_b9fee9051fe7402d910f776939d27a68"}
+{"at": "2026-12-16T14:47:26.809228+00:00", "kind": "backend_b", "healthy_after_s": 1.0}
+{"at": "2026-12-16T14:47:26.843656+00:00", "kind": "ingest", "via": "A", "sequence": 0, "status": 200}
+{"at": "2026-12-16T14:47:26.864106+00:00", "kind": "ingest", "via": "B", "sequence": 1, "status": 200}
+{"at": "2026-12-16T14:47:26.879586+00:00", "kind": "ingest", "via": "B", "sequence": 2, "status": 200}
+{"at": "2026-12-16T14:47:29.897102+00:00", "kind": "ingest", "via": "B", "sequence": 3, "status": 200}
+{"at": "2026-12-16T14:47:29.921750+00:00", "kind": "ingest", "via": "A", "sequence": 4, "status": 401}
+{"at": "2026-12-16T14:47:30.862456+00:00", "kind": "ingest", "via": "B", "sequence": 5, "status": 200}
+{"at": "2026-12-16T14:47:32.418088+00:00", "kind": "backend_a_restarted", "healthy_after_s": 1.0}
+{"at": "2026-12-16T14:47:49.879784+00:00", "kind": "backend_b_log", "sync_lines": []}
+{"at": "2026-12-16T14:47:51.244807+00:00", "kind": "multi_result", "ingest_a": 200, "ingest_b": 200, "token_from_a_on_b": 401, "new_key_on_b_before_revoke": 200, "revoke_status_on_a": 204, "revoked_key_on_b": 200, "revoked_key_on_a": 401, "ingest_b_while_a_dead": 200, "broker_client_takeovers": 20, "mqtt_stored": 0, "mqtt_duplicates": [], "revoked_rows_stored": [3], "row_counts": {"0": 1, "1": 1, "2": 1, "3": 1, "4": 0, "5": 1, "10": 0, "11": 0, "12": 0}}
+{"at": "2026-12-16T14:47:51.257493+00:00", "kind": "cleanup", "sensor_id": "b9fee905-1fe7-402d-910f-776939d27a68", "retained_sensor": true, "key_revoke_failures": []}
+{"at": "2026-12-16T14:47:51.257589+00:00", "kind": "test_summary", "passed": false}

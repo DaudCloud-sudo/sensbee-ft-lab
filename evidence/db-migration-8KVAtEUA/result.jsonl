@@ -1,0 +1,19 @@
+{"phase": "before", "check": "incremental_race_total", "actual": "1", "expected": "20", "ok": false}
+{"phase": "before", "check": "incremental_batch_total", "actual": "2", "expected": "3", "ok": false}
+{"phase": "before", "check": "ring_buffer_survivors", "actual": "1,2,3", "expected": "3,4,5", "ok": false}
+{"phase": "before", "check": "ring_buffer_concurrent_rows", "actual": "10", "expected": "3", "ok": false}
+{"phase": "before", "check": "retry_rows", "actual": "2", "expected": "1", "ok": false}
+{"phase": "after", "check": "columns", "actual": "created_at,data_key,cnt,ingest_id,row_seq", "expected": "created_at,data_key,cnt,ingest_id,row_seq", "ok": true}
+{"phase": "after", "check": "incremental_race_total", "actual": "20", "expected": "20", "ok": true}
+{"phase": "after", "check": "incremental_batch_total", "actual": "3", "expected": "3", "ok": true}
+{"phase": "after", "check": "ring_buffer_survivors", "actual": "3,4,5", "expected": "3,4,5", "ok": true}
+{"phase": "after", "check": "ring_buffer_concurrent_rows", "actual": "3", "expected": "3", "ok": true}
+{"phase": "after", "check": "retry_rows", "actual": "1", "expected": "1", "ok": true}
+{"phase": "after", "check": "retry_total", "actual": "5", "expected": "5", "ok": true}
+{"phase": "after", "check": "batch_dedup_rows", "actual": "3", "expected": "3", "ok": true}
+{"phase": "after", "check": "batch_dedup_totals", "actual": "1,2,3", "expected": "1,2,3", "ok": true}
+{"phase": "after", "check": "reapply_unique_indexes", "actual": "1", "expected": "1", "ok": true}
+{"phase": "down", "check": "columns", "actual": "created_at,data_key,cnt", "expected": "created_at,data_key,cnt", "ok": true}
+{"phase": "down", "check": "incremental_still_works", "actual": "2", "expected": "2", "ok": true}
+{"phase": "down", "check": "reapply_up", "actual": "2", "expected": "2", "ok": true}
+{"kind": "test_summary", "failures": 0, "passed": true}

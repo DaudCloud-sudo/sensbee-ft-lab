@@ -1,0 +1,3 @@
+{"rows": 100000, "table_size": "8128 kB", "add_ingest_id_ms": 77, "unique_index_ms": 87, "add_row_seq_ms": 149, "full_up_ms": 139}
+{"rows": 1000000, "table_size": "79 MB", "add_ingest_id_ms": 70, "unique_index_ms": 237, "add_row_seq_ms": 794, "full_up_ms": 682}
+{"rows": 5000000, "table_size": "394 MB", "add_ingest_id_ms": 79, "unique_index_ms": 901, "add_row_seq_ms": 3349, "full_up_ms": 3157}

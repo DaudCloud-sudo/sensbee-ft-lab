@@ -1,0 +1,18 @@
+# Second SensBee backend for the two-backends test (same image and database as sb-sensbee), API on 127.0.0.1:18081.
+# Started and removed by tests/lab-tests/test_multi_backend.py; not part of the normal lab.
+services:
+  sb-sensbee-2:
+    image: ${COMPOSE_PROJECT_NAME}-sb-sensbee
+    env_file: ./source/.env
+    environment:
+      PSQL_USER: lab
+      PSQL_PASSWORD: ${LAB_DB_PASSWORD}
+      PSQL_DATABASE: sensbee_lab
+      DATABASE_URL: postgres://lab:${LAB_DB_PASSWORD}@postgres:5432/sensbee_lab
+    volumes:
+      - ./source/config:/etc/sensbee:ro,Z
+    ports:
+      - "127.0.0.1:18081:8080"
+    depends_on:
+      sb-postgres:
+        condition: service_healthy

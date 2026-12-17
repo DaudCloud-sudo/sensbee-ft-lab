@@ -1,0 +1,11 @@
+{"at": "2026-12-15T09:48:29.897122+00:00", "kind": "plan", "case": "transform-check", "target": "http://127.0.0.1:18080", "fixture_prefix": "lab-transform", "max_write_posts": 2, "max_concurrent_clients": 1, "max_case_seconds": 60, "max_fault_repeats": 2, "min_disk_gib": 3, "min_available_ram_gib": 1}
+{"at": "2026-12-15T09:48:30.004691+00:00", "kind": "resources", "free_bytes": {"<lab>": 6568034304, "/var/lib/docker": 14146363392}, "available_ram_bytes": 4056883200}
+{"at": "2026-12-15T09:48:30.227231+00:00", "kind": "container_state", "rows": ["sb-postgres running 0 false healthy", "sb-sensbee running 0 false none", "sb-service-mosquitto running 0 false none", "sb-service-transform running 0 false none"]}
+{"at": "2026-12-15T09:48:32.293242+00:00", "kind": "container_resources", "samples": ["sensbee-lab-a51486ed-sb-postgres-1 7.76% 29.38MiB / 7.469GiB", "sensbee-lab-a51486ed-sb-sensbee-1 0.49% 9.902MiB / 7.469GiB", "sensbee-lab-a51486ed-sb-service-mosquitto-1 0.13% 2.414MiB / 7.469GiB", "sensbee-lab-a51486ed-sb-service-transform-1 0.00% 24.53MiB / 7.469GiB"]}
+{"at": "2026-12-15T09:48:32.327657+00:00", "kind": "fixture", "name": "lab-transform-600b7bf0b3aa", "sensor_id": "a72f404a-5713-4ab8-9f39-473c98309fe5", "derived_table": "s_a72f404a57134ab89f39473c98309fe5"}
+{"at": "2026-12-15T09:48:32.373479+00:00", "kind": "transformed_post", "phase": "first-use", "sequence": 0, "status": 200, "request_ms": 26.3, "content_length": 59}
+{"at": "2026-12-15T09:48:32.387394+00:00", "kind": "transformed_post", "phase": "repeat", "sequence": 1, "status": 200, "request_ms": 13.55, "content_length": 59}
+{"at": "2026-12-15T09:48:32.402212+00:00", "kind": "roundtrip_readback", "values": [{"sequence": 1, "temperature": 20.5, "humidity": 40.5}, {"sequence": 0, "temperature": 20.0, "humidity": 40.0}], "stored": 2, "sequences": [0, 1], "missing": [], "unexpected": [], "duplicates": [], "exact": true}
+{"at": "2026-12-15T09:48:32.435377+00:00", "kind": "transformer_cleanup", "detached": true, "deleted": true}
+{"at": "2026-12-15T09:48:32.444805+00:00", "kind": "cleanup", "sensor_id": "a72f404a-5713-4ab8-9f39-473c98309fe5", "retained_sensor": true, "key_revoke_failures": []}
+{"at": "2026-12-15T09:48:32.444892+00:00", "kind": "test_summary", "passed": true}

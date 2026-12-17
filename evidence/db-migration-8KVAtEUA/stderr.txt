@@ -1,0 +1,4 @@
+psql:/ft/20261215120000_fault_tolerance.up.sql:52: NOTICE:  column "ingest_id" of relation "s_aaaaaaaa000000000000000000000001" already exists, skipping
+psql:/ft/20261215120000_fault_tolerance.up.sql:52: NOTICE:  column "row_seq" of relation "s_aaaaaaaa000000000000000000000001" already exists, skipping
+psql:/ft/20261215120000_fault_tolerance.up.sql:52: NOTICE:  column "ingest_id" of relation "s_bbbbbbbb000000000000000000000002" already exists, skipping
+psql:/ft/20261215120000_fault_tolerance.up.sql:52: NOTICE:  column "row_seq" of relation "s_bbbbbbbb000000000000000000000002" already exists, skipping

@@ -1,0 +1,17 @@
+# Machine-specific settings with the lab DB password (created by scripts/setup.sh)
+.env
+# SensBee itself: cloned by scripts/setup.sh at the pinned commit, never committed here
+source/
+# Patched copy for the prototype, rebuilt by scripts/proto.sh
+source-proto/
+source-cachesync/
+# Runtime state of a running lab
+evidence/known-pass
+evidence/stop-rate
+evidence/watchdog-*.log
+evidence/watchdog.pid
+# Python
+__pycache__/
+*.pyc
+# Control runs (bash ./run.sh known) are a pre-flight check, not a result
+evidence/known-*/

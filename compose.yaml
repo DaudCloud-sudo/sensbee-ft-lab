@@ -1,0 +1,63 @@
+# Isolated SensBee lab: 4 containers, API on 127.0.0.1:18080 only.
+# Values come from .env (created by scripts/setup.sh, never committed).
+services:
+  sb-postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${LAB_DB_PASSWORD:?run scripts/setup.sh first}
+      POSTGRES_DB: sensbee_lab
+    command: ["postgres", "-c", "log_error_verbosity=verbose", "-c", "log_min_error_statement=error"]
+    volumes:
+      - lab-db:/var/lib/postgresql/data
+    networks:
+      default:
+        aliases: [postgres]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "lab", "-d", "sensbee_lab"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+
+  sb-sensbee:
+    build:
+      context: ./source
+      target: server
+      labels:
+        org.opencontainers.image.revision: ${SENSBEE_PIN:?run scripts/setup.sh first}
+    env_file: ./source/.env
+    # Overrides source/.env so SensBee's own files stay unmodified.
+    environment:
+      PSQL_USER: lab
+      PSQL_PASSWORD: ${LAB_DB_PASSWORD}
+      PSQL_DATABASE: sensbee_lab
+      DATABASE_URL: postgres://lab:${LAB_DB_PASSWORD}@postgres:5432/sensbee_lab
+    volumes:
+      - ./source/config:/etc/sensbee:ro,Z
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      sb-postgres:
+        condition: service_healthy
+      sb-service-mosquitto:
+        condition: service_started
+      sb-service-transform:
+        condition: service_started
+
+  sb-service-mosquitto:
+    image: eclipse-mosquitto:2.0
+    volumes:
+      - ./source/services/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro,Z
+    networks:
+      default:
+        aliases: [mosquitto]
+
+  sb-service-transform:
+    build: ./source/services/node.js
+
+volumes:
+  lab-db:
+
+networks:
+  default:
+    driver: bridge

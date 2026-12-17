@@ -1,0 +1,1 @@
+env SENSBEE_LOAD_STOP=<home>/work/sensbee-preflight/lab-EMi5a7N3/evidence/stop-rate python3 -B tests/load-ramp.py --rates 300 --seconds 20 --sensors 3 --workers 32 --batch 5 

@@ -1,0 +1,1 @@
+Patroni 4.0.4 + PostgreSQL 17 (3 nodes, synchronous_mode), etcd 3.5.17 (3), HAProxy 3.0; ttl 6 / loop_wait 1 / retry_timeout 2; Docker Desktop on macOS

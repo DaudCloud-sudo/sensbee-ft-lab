@@ -1,0 +1,22 @@
+{"at": "2026-12-15T09:42:24.671728+00:00", "kind": "plan", "case": "exactly-once", "target": "http://127.0.0.1:18080", "fixture_prefix": "lab-transform", "max_write_posts": 200, "max_concurrent_clients": 40, "max_case_seconds": 60, "max_fault_repeats": 2, "min_disk_gib": 3, "min_available_ram_gib": 1}
+{"at": "2026-12-15T09:42:24.775855+00:00", "kind": "resources", "free_bytes": {"<lab>": 6567088128, "/var/lib/docker": 14168940544}, "available_ram_bytes": 3944013824}
+{"at": "2026-12-15T09:42:24.996996+00:00", "kind": "container_state", "rows": ["sb-postgres running 0 false healthy", "sb-sensbee running 0 false none", "sb-service-mosquitto running 0 false none", "sb-service-transform running 0 false none"]}
+{"at": "2026-12-15T09:42:27.072976+00:00", "kind": "container_resources", "samples": ["sensbee-lab-a51486ed-sb-postgres-1 0.02% 26.46MiB / 7.469GiB", "sensbee-lab-a51486ed-sb-sensbee-1 0.16% 9.867MiB / 7.469GiB", "sensbee-lab-a51486ed-sb-service-mosquitto-1 0.05% 2.656MiB / 7.469GiB", "sensbee-lab-a51486ed-sb-service-transform-1 0.00% 28.19MiB / 7.469GiB"]}
+{"at": "2026-12-15T09:42:27.127101+00:00", "kind": "fixture", "name": "lab-transform-16324740652c", "sensor_id": "99a91510-fcbe-4d91-b0a3-60a7793550af", "derived_table": "s_99a91510fcbe4d91b0a360a7793550af"}
+{"at": "2026-12-15T09:42:27.197236+00:00", "kind": "transformed_post", "phase": "first-use", "sequence": 0, "status": 200, "request_ms": 31.58, "content_length": 59}
+{"at": "2026-12-15T09:42:27.211280+00:00", "kind": "transformed_post", "phase": "repeat", "sequence": 1, "status": 200, "request_ms": 13.64, "content_length": 59}
+{"at": "2026-12-15T09:42:27.231900+00:00", "kind": "roundtrip_readback", "values": [{"sequence": 1, "temperature": 20.5, "humidity": 40.5}, {"sequence": 0, "temperature": 20.0, "humidity": 40.0}], "stored": 2, "sequences": [0, 1], "missing": [], "unexpected": [], "duplicates": [], "exact": true}
+{"at": "2026-12-15T09:42:27.232198+00:00", "kind": "phase", "name": "A-worker-killed-mid-job"}
+{"at": "2026-12-15T09:42:27.826720+00:00", "kind": "worker_lifecycle", "action": "kill", "exit_code": 0, "elapsed_ms": 292.95}
+{"at": "2026-12-15T09:42:30.255583+00:00", "kind": "worker_lifecycle", "action": "start", "exit_code": 0, "elapsed_ms": 428.45}
+{"at": "2026-12-15T09:42:33.531736+00:00", "kind": "client", "sequence": 2, "attempts": 6, "statuses": [500, 500, 500, 500, 500, 200], "longest_wait_ms": 820.13, "total_ms": 6299, "ok": true}
+{"at": "2026-12-15T09:42:33.532078+00:00", "kind": "phase", "name": "B-worker-frozen-12s"}
+{"at": "2026-12-15T09:42:33.718926+00:00", "kind": "worker_lifecycle", "action": "pause", "exit_code": 0, "elapsed_ms": 186.69}
+{"at": "2026-12-15T09:42:43.545071+00:00", "kind": "client", "sequence": 4, "attempts": 2, "statuses": [500, 200], "longest_wait_ms": 5007.14, "total_ms": 9824, "ok": true}
+{"at": "2026-12-15T09:42:43.545757+00:00", "kind": "client", "sequence": 5, "attempts": 2, "statuses": [500, 200], "longest_wait_ms": 5017.25, "total_ms": 9824, "ok": true}
+{"at": "2026-12-15T09:42:43.546131+00:00", "kind": "client", "sequence": 3, "attempts": 2, "statuses": [500, 200], "longest_wait_ms": 5006.26, "total_ms": 9826, "ok": true}
+{"at": "2026-12-15T09:42:43.555488+00:00", "kind": "client", "sequence": 6, "attempts": 2, "statuses": [500, 200], "longest_wait_ms": 5015.69, "total_ms": 9832, "ok": true}
+{"at": "2026-12-15T09:42:45.902992+00:00", "kind": "worker_lifecycle", "action": "unpause", "exit_code": 1, "elapsed_ms": 179.47}
+{"at": "2026-12-15T09:42:45.932858+00:00", "kind": "transformer_cleanup", "detached": true, "deleted": true}
+{"at": "2026-12-15T09:42:45.950661+00:00", "kind": "cleanup", "sensor_id": "99a91510-fcbe-4d91-b0a3-60a7793550af", "retained_sensor": true, "key_revoke_failures": []}
+{"at": "2026-12-15T09:42:45.950826+00:00", "kind": "harness_error", "error": "CalledProcessError", "message": null}

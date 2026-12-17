@@ -1,0 +1,13 @@
+# LAB PROTOTYPE overlay: builds the backend and the Node worker from source-proto/ (= SENSBEE_PIN + patches/minimal-fix.patch).
+# Use scripts/proto.sh, never by hand: it checks that source-proto/ holds exactly the pin plus the patch.
+services:
+  sb-sensbee:
+    build:
+      context: ./source-proto
+      labels:
+        org.opencontainers.image.revision: ${SENSBEE_PIN}+minimal-fix-${PROTO_PATCH_ID:?use scripts/proto.sh}
+  sb-service-transform:
+    build:
+      context: ./source-proto/services/node.js
+      labels:
+        org.opencontainers.image.revision: ${SENSBEE_PIN}+minimal-fix-${PROTO_PATCH_ID:?use scripts/proto.sh}

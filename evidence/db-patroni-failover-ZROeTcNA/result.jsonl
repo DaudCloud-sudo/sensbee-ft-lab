@@ -1,0 +1,16 @@
+{"t": 7.06, "kind": "cluster", "phase": "start", "members": "pg1:Leader:running:0;pg2:Replica:streaming:0;pg3:Replica:streaming:0"}
+{"t": 10.57, "kind": "fault", "action": "kill_primary", "node": "pg1"}
+{"t": 30.06, "kind": "new_leader", "node": "pg2"}
+{"t": 30.25, "kind": "restore", "node": "pg1"}
+{"t": 33.57, "kind": "fault", "action": "kill_sync_standby", "node": "pg3"}
+{"t": 38.01, "kind": "cluster", "phase": "sync_standby_down", "members": "pg1:Sync Standby:streaming:0;pg2:Leader:running:0;pg3:Replica:streaming:0"}
+{"t": 43.23, "kind": "restore", "node": "pg3"}
+{"t": 50.22, "kind": "fault", "action": "kill_etcd", "node": "etcd1"}
+{"t": 60.23, "kind": "restore", "node": "etcd1"}
+{"t": 68.53, "kind": "fault", "action": "isolate_primary", "node": "pg2"}
+{"t": 88.72, "kind": "isolation", "node": "pg2", "old_primary_read_only_at": 72.72, "new_leader_at": 88.15, "samples_with_two_primaries": 0}
+{"t": 88.78, "kind": "restore", "node": "pg2"}
+{"t": 111.44, "kind": "cluster", "phase": "end", "converged": true, "members": "pg1:Leader:running:0;pg2:Replica:streaming:0;pg3:Sync Standby:streaming:0"}
+{"kind": "writer_result", "sent": 2201, "acknowledged": 2201, "stored": 2201, "acked_but_lost": [], "stored_not_acked": 0, "errors": {"OperationalError": 162}, "write_gaps_over_500ms": [{"from_s": 10.151, "to_s": 30.228, "gap_s": 20.08}, {"from_s": 68.152, "to_s": 88.219, "gap_s": 20.07}], "longest_single_write_ms": 20028}
+{"kind": "writer_verdict", "passed": true}
+{"kind": "test_summary", "passed": true}

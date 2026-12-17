@@ -1,0 +1,1 @@
+proposals/postgres-ft/tests/test-migration.sh

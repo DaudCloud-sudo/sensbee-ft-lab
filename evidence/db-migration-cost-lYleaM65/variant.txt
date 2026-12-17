@@ -1,0 +1,1 @@
+docker postgres:17-alpine (throwaway), Docker Desktop on macOS; each step includes ~65 ms docker exec overhead

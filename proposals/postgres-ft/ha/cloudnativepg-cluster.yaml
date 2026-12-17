@@ -1,0 +1,79 @@
+# SensBee PostgreSQL on Kubernetes with the CloudNativePG operator (level 3 in the review).
+# One primary + two replicas on different nodes, synchronous replication to at least one replica (RPO 0),
+# automatic failover, continuous WAL archiving and daily base backups to object storage (point-in-time restore).
+#
+# NOT TESTED in the lab yet. Written for CloudNativePG 1.24+; check field names against your operator version.
+# From CloudNativePG 1.26 `backup.barmanObjectStore` is deprecated in favour of the Barman Cloud plugin.
+#
+# SensBee connects to the "-rw" service, which always points at the current primary:
+#   PSQL_HOST=sensbee-db-rw  PSQL_PORT=5432  PSQL_DATABASE=sensbee_db  PSQL_USER=sensbee
+#   PSQL_PASSWORD from the secret sensbee-db-app (key: password)
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: sensbee-db
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:17
+
+  # Replicas on different nodes: one node failure never takes the primary and its synchronous replica together
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: required
+
+  postgresql:
+    parameters:
+      # 20 (API pool) + 40 (live event listeners) per backend replica + event handler + operator/backup headroom
+      max_connections: "200"
+      log_min_error_statement: "error"
+    # A commit returns only after at least one replica has the WAL: no acknowledged reading is lost on failover
+    synchronous:
+      method: any
+      number: 1
+
+  bootstrap:
+    initdb:
+      database: sensbee_db
+      owner: sensbee
+      secret:
+        name: sensbee-db-app        # kubernetes.io/basic-auth secret with username/password
+
+  storage:
+    size: 20Gi
+
+  # Failover: the operator promotes the most advanced replica when the primary is unhealthy and moves the
+  # -rw service to it. failoverDelay 0 = immediately; raise it if short network blips cause needless failovers.
+  failoverDelay: 0
+  primaryUpdateStrategy: unsupervised
+
+  backup:
+    retentionPolicy: "30d"
+    barmanObjectStore:
+      destinationPath: s3://sensbee-backups/db          # off-host: survives losing every database node
+      s3Credentials:
+        accessKeyId:
+          name: sensbee-backup-s3
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: sensbee-backup-s3
+          key: SECRET_ACCESS_KEY
+      wal:
+        compression: gzip
+      data:
+        compression: gzip
+
+  monitoring:
+    enablePodMonitor: true
+---
+# Daily base backup at 02:00 (CloudNativePG cron has a seconds field). With the archived WAL this allows restoring
+# to any point in the last 30 days.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: sensbee-db-daily
+spec:
+  schedule: "0 0 2 * * *"
+  backupOwnerReference: self
+  cluster:
+    name: sensbee-db

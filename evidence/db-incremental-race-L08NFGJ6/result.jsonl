@@ -1,0 +1,9 @@
+{"at": "2026-12-15T10:50:19.051552+00:00", "kind": "plan", "case": "db-incremental-race", "target": "http://127.0.0.1:18080", "fixture_prefix": "lab-db", "max_write_posts": 100, "max_concurrent_clients": 40, "max_case_seconds": 60, "max_fault_repeats": 2, "min_disk_gib": 3, "min_available_ram_gib": 1}
+{"at": "2026-12-15T10:50:19.449136+00:00", "kind": "resources", "free_bytes": {"<lab>": 297919586304}, "available_ram_bytes": 3013640192}
+{"at": "2026-12-15T10:50:19.520593+00:00", "kind": "container_state", "rows": ["sb-postgres running 0 false healthy", "sb-sensbee running 0 false none", "sb-service-mosquitto running 0 false none", "sb-service-transform running 0 false none"]}
+{"at": "2026-12-15T10:50:21.563005+00:00", "kind": "container_resources", "samples": ["sensbee-lab-07f7f82b-sb-postgres-1 0.00% 35.25MiB / 7.75GiB", "sensbee-lab-07f7f82b-sb-sensbee-1 0.13% 16.86MiB / 7.75GiB", "sensbee-lab-07f7f82b-sb-service-mosquitto-1 0.06% 18.61MiB / 7.75GiB", "sensbee-lab-07f7f82b-sb-service-transform-1 0.00% 15.86MiB / 7.75GiB"]}
+{"at": "2026-12-15T10:50:21.599516+00:00", "kind": "fixture", "name": "lab-db-6f3fd0e68b5b", "sensor_id": "0bd00552-1026-4f5d-bece-7693725b4c2f", "derived_table": "s_0bd0055210264f5dbece7693725b4c2f", "columns": ["sequence", "cnt INCREMENTAL"]}
+{"at": "2026-12-15T10:50:21.731338+00:00", "kind": "trigger", "locked": false, "orders_by_row_seq": false}
+{"at": "2026-12-15T10:50:21.847769+00:00", "kind": "incremental_result", "prepared": false, "posts": 100, "concurrent_clients": 20, "http_200": 100, "seconds": 0.04, "rows": 100, "latest_total": 17, "distinct_totals": 17, "expected_total": 100}
+{"at": "2026-12-15T10:50:21.849595+00:00", "kind": "cleanup", "sensor_id": "0bd00552-1026-4f5d-bece-7693725b4c2f", "retained_sensor": true}
+{"at": "2026-12-15T10:50:21.849667+00:00", "kind": "test_summary", "passed": false}

@@ -1,0 +1,310 @@
+diff --git a/sensor_mgmt/src/database/data_db.rs b/sensor_mgmt/src/database/data_db.rs
+index 863cf31..13136f8 100644
+--- a/sensor_mgmt/src/database/data_db.rs
++++ b/sensor_mgmt/src/database/data_db.rs
+@@ -1,6 +1,6 @@
+ use crate::database::models::db_structs::DBOrdering;
+ use crate::database::models::db_structs::SanitizedString;
+-use crate::database::models::sensor::{ColumnType, FullSensorInfo, SensorColumn, DATA_KEY_COL_NAME, GROUPED_TIME_COL_NAME, TIME_COL_NAME};
++use crate::database::models::sensor::{ColumnType, FullSensorInfo, SensorColumn, DATA_KEY_COL_NAME, GROUPED_TIME_COL_NAME, INGEST_ID_COL_NAME, TIME_COL_NAME};
+ use crate::features::cache;
+ use crate::features::config::TIMESTAMP_FORMAT;
+ use crate::handler::models::requests::{
+@@ -368,6 +368,7 @@ pub async fn add_sensor_data(
+     sensor: Arc<FullSensorInfo>,
+     data: &Vec<SensorDataIngestEntry>,
+     state: AppState,
++    ingest_id: Option<&str>,
+ ) -> anyhow::Result<()> {
+     let mut query_builder: QueryBuilder<Postgres> =
+         QueryBuilder::new(format!("INSERT INTO \"{}\" (", sensor.data_table()));
+@@ -387,6 +388,9 @@ pub async fn add_sensor_data(
+ 
+     cols_sep.push(TIME_COL_NAME.to_string());
+ 
++    // LAB PROTOTYPE (minimal-fix): one id per row, derived from the request's ingest_id.
++    cols_sep.push(INGEST_ID_COL_NAME);
++
+     cols_sep.push_unseparated(") VALUES");
+ 
+     // Collect data to insert into sensor table
+@@ -450,6 +454,8 @@ pub async fn add_sensor_data(
+                 .unwrap_or_else(|| "DEFAULT".to_string()),
+         );
+ 
++        vals_sep.push_bind(ingest_id.map(|id| format!("{}:{}", id, idx)));
++
+         vals_sep.push_unseparated(")");
+ 
+         if valid_cols == 0 {
+@@ -461,6 +467,9 @@ pub async fn add_sensor_data(
+         }
+     }
+ 
++    // LAB PROTOTYPE (minimal-fix): a retried request (same ingest_id) inserts nothing. Rows without an id never conflict.
++    query_builder.push(" ON CONFLICT DO NOTHING");
++
+     // Execute query
+ 
+     let query = build_uncached_query(&mut query_builder);
+diff --git a/sensor_mgmt/src/database/models/sensor.rs b/sensor_mgmt/src/database/models/sensor.rs
+index 09b04c8..4049503 100644
+--- a/sensor_mgmt/src/database/models/sensor.rs
++++ b/sensor_mgmt/src/database/models/sensor.rs
+@@ -9,6 +9,8 @@ pub const TIME_COL_NAME: &str = "created_at";
+ pub const TIME_COL_ALIAS: &str = "timestamp";
+ pub const GROUPED_TIME_COL_NAME: &str = "grouped_time";
+ pub const DATA_KEY_COL_NAME: &str = "data_key";
++/// LAB PROTOTYPE (minimal-fix)
++pub const INGEST_ID_COL_NAME: &str = "ingest_id";
+ 
+ /// Function to generate the currently used table_name from an input sensor
+ pub fn to_table_name(id: uuid::Uuid, prefix: &str) -> String {
+diff --git a/sensor_mgmt/src/database/sensor_entity_db.rs b/sensor_mgmt/src/database/sensor_entity_db.rs
+index 5baa907..4be7db7 100644
+--- a/sensor_mgmt/src/database/sensor_entity_db.rs
++++ b/sensor_mgmt/src/database/sensor_entity_db.rs
+@@ -1,5 +1,5 @@
+ use crate::database::models::db_structs::SanitizedString;
+-use crate::database::models::sensor::{ColumnIngest, ColumnType, SensorColumn, SensorEntity, SensorEntityInfo, DATA_KEY_COL_NAME, GROUPED_TIME_COL_NAME, TIME_COL_ALIAS, TIME_COL_NAME};
++use crate::database::models::sensor::{ColumnIngest, ColumnType, SensorColumn, SensorEntity, SensorEntityInfo, DATA_KEY_COL_NAME, INGEST_ID_COL_NAME, GROUPED_TIME_COL_NAME, TIME_COL_ALIAS, TIME_COL_NAME};
+ use crate::database::sensor_db::{get_full_sensor_info, validate_api_keys};
+ use crate::features::cache;
+ use crate::features::sensor_col_ingest::{register_sensor_col_ingest, unregister_sensor_col_ingest};
+@@ -57,8 +57,9 @@ pub async fn create_sensor_entity(entity: SensorEntity, name: &str, description:
+     // foreign keys on every data table would slow down every sensor deletion.
+     let data_key_ref = if entity.is_group() { " REFERENCES sensor(data_key)" } else { "" };
+ 
+-    create_stmt.push_str(format!("CREATE TABLE {} ({} TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, {} int4 NOT NULL{}, CHECK({} <= CURRENT_TIMESTAMP)",
+-                                 table_name, TIME_COL_NAME, DATA_KEY_COL_NAME, data_key_ref, TIME_COL_NAME).as_str());
++    // LAB PROTOTYPE (minimal-fix): nullable ingest id column, unique per data_key (see index below).
++    create_stmt.push_str(format!("CREATE TABLE {} ({} TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, {} int4 NOT NULL{}, {} TEXT, CHECK({} <= CURRENT_TIMESTAMP)",
++                                 table_name, TIME_COL_NAME, DATA_KEY_COL_NAME, data_key_ref, INGEST_ID_COL_NAME, TIME_COL_NAME).as_str());
+ 
+     for col in cols {
+         validate_col_name(col.name.0.as_str())?;
+@@ -96,6 +97,12 @@ pub async fn create_sensor_entity(entity: SensorEntity, name: &str, description:
+         .await
+         .inspect_err(|e| error!("CREATE INDEX for {:?} failed: {e}", entity))?;
+ 
++    // LAB PROTOTYPE (minimal-fix): NULL ids are distinct in PostgreSQL, so only rows with an id are deduplicated.
++    sqlx::query(&format!("CREATE UNIQUE INDEX ON {} ({}, {})", table_name, DATA_KEY_COL_NAME, INGEST_ID_COL_NAME))
++        .execute(&mut *tx)
++        .await
++        .inspect_err(|e| error!("CREATE UNIQUE INDEX for {:?} failed: {e}", entity))?;
++
+     // Register data column ingest modes
+ 
+     for col in cols {
+diff --git a/sensor_mgmt/src/features/sensor_col_ingest.rs b/sensor_mgmt/src/features/sensor_col_ingest.rs
+index 55acf26..df9e61a 100644
+--- a/sensor_mgmt/src/features/sensor_col_ingest.rs
++++ b/sensor_mgmt/src/features/sensor_col_ingest.rs
+@@ -370,7 +370,7 @@ pub mod tests {
+                 .unwrap(),
+         );
+ 
+-        data_db::add_sensor_data(sensor, &vec![entry], state.clone())
++        data_db::add_sensor_data(sensor, &vec![entry], state.clone(), None)
+             .await
+             .unwrap();
+ 
+diff --git a/sensor_mgmt/src/features/sensor_data_transform.rs b/sensor_mgmt/src/features/sensor_data_transform.rs
+index 7938485..086f6a3 100644
+--- a/sensor_mgmt/src/features/sensor_data_transform.rs
++++ b/sensor_mgmt/src/features/sensor_data_transform.rs
+@@ -101,6 +101,11 @@ pub async fn get_transformed_data(
+     // status 500?
+     // msg: error message?
+ 
++    // LAB PROTOTYPE (minimal-fix): fail fast when no transform worker is connected.
++    if !ts.stats.is_connected() {
++        return Err(anyhow!("transform service unavailable"));
++    }
++
+     // Should call the transform service now
+     let (responder_tx, responder_rx) = oneshot::channel::<TransformServiceResponse>();
+ 
+@@ -112,7 +117,11 @@ pub async fn get_transformed_data(
+         })
+         .await?;
+ 
+-    let res = responder_rx.await??;
++    // LAB PROTOTYPE (minimal-fix): never wait forever for the worker.
++    let res = match tokio::time::timeout(TRANSFORM_DEADLINE, responder_rx).await {
++        Ok(r) => r??,
++        Err(_) => return Err(anyhow!("transform deadline of {:?} exceeded", TRANSFORM_DEADLINE)),
++    };
+ 
+     #[cfg(test)]
+     debug!("transform result: '{:?}'", res);
+@@ -122,6 +131,16 @@ pub async fn get_transformed_data(
+ 
+ /* ------------------------------------------------ Worker ------------------------------------------------------------ */
+ 
++/// LAB PROTOTYPE (minimal-fix): upper bound for one transformation, including queueing.
++const TRANSFORM_DEADLINE: Duration = Duration::from_secs(5);
++
++/// LAB PROTOTYPE (minimal-fix): answer every job still waiting on a lost connection.
++fn fail_pending(map: &mut HashMap<u64, oneshot::Sender<TransformServiceResponse>>, reason: &str) {
++    for (_, responder) in map.drain() {
++        let _ = responder.send(Err(anyhow!("transform worker lost: {}", reason)));
++    }
++}
++
+ /// Internal entrypoint for the Transform Service API
+ ///
+ /// Holds all members that are intended to be used by outward facing functions.
+@@ -167,6 +186,9 @@ impl Stats {
+         Stats(Arc::new(RwLock::new(TransformServiceStats::default())))
+     }
+ 
++    pub fn is_connected(&self) -> bool {
++        self.0.read().unwrap().connected
++    }
+     pub fn set_connected(&self, state: bool) {
+         let mut s = self.0.write().unwrap();
+ 
+@@ -261,8 +283,10 @@ async fn websocket_task(
+                     tokio::time::sleep(Duration::from_secs(reconnect_delay)).await;
+                     // increase delay when errors are consecutive
+                     reconnect_delay = reconnect_delay * 2;
+-                    if reconnect_delay > 30 {
+-                        reconnect_delay = 30;
++                    // LAB PROTOTYPE (minimal-fix): requests now fail fast while disconnected, so the reconnect
++                    // delay is the recovery time. Cap it at 2 s instead of 30 s.
++                    if reconnect_delay > 2 {
++                        reconnect_delay = 2;
+                     }
+ 
+                     continue;
+@@ -319,7 +343,10 @@ async fn websocket_task(
+                     let s = stream.send(tsr.unwrap().into()).await;
+                     if let Err(err) = s {
+                         let _ = msg.responder.send(Err(anyhow!("stream.send failed with: {}", err)));
+-                        break;
++                        // LAB PROTOTYPE (minimal-fix): reconnect instead of ending the task.
++                        ws_stream = None;
++                        fail_pending(&mut responder_map, "send failed");
++                        continue;
+                     }
+ 
+                     // Store responder channel for newly created request
+@@ -416,6 +443,7 @@ async fn websocket_task(
+                             info!("[DTS] Received close frame");
+ 
+                             ws_stream = None;
++                            fail_pending(&mut responder_map, "close frame");
+                         },
+                         Ok(msg) => {
+                             error!("[DTS] Received unhandeld message on ws: {}", msg);
+@@ -427,6 +455,7 @@ async fn websocket_task(
+ 
+                             // Assume connection is broken, this enforces a reconnect
+                             ws_stream = None;
++                            fail_pending(&mut responder_map, "stream error");
+ 
+                             stats.incr_err();
+                         },
+diff --git a/sensor_mgmt/src/handler/data_ingest/http.rs b/sensor_mgmt/src/handler/data_ingest/http.rs
+index dd2a9bd..feaed0f 100644
+--- a/sensor_mgmt/src/handler/data_ingest/http.rs
++++ b/sensor_mgmt/src/handler/data_ingest/http.rs
+@@ -44,7 +44,7 @@ async fn ingest_sensor_data_handler(
+     params: web::Query<DataIngestRequestParams>,
+     state: web::Data<AppState>,
+ ) -> Result<HttpResponse, AppError> {
+-    let ingested = ingest_data_buisness_logic(sensor_id.into_inner(), params.key, data, &state).await?;
++    let ingested = ingest_data_buisness_logic(sensor_id.into_inner(), params.key, params.ingest_id.clone(), data, &state).await?;
+ 
+     Ok(match ingested {
+         true => HttpResponse::Ok().json(json!({})),
+diff --git a/sensor_mgmt/src/handler/data_ingest/ingest.rs b/sensor_mgmt/src/handler/data_ingest/ingest.rs
+index 28a7e1e..03e789e 100644
+--- a/sensor_mgmt/src/handler/data_ingest/ingest.rs
++++ b/sensor_mgmt/src/handler/data_ingest/ingest.rs
+@@ -65,6 +65,7 @@ impl IngestStats {
+ pub async fn ingest_data_buisness_logic(
+     sensor_id: uuid::Uuid,
+     api_key: Option<uuid::Uuid>,
++    ingest_id: Option<String>,
+     data: bytes::Bytes,
+     state: &AppState,
+ ) -> anyhow::Result<bool, AppError> {
+@@ -90,7 +91,7 @@ pub async fn ingest_data_buisness_logic(
+     }
+ 
+     // insert data into db
+-    add_sensor_data(sensor, &data, state.clone()).await?;
++    add_sensor_data(sensor, &data, state.clone(), ingest_id.as_deref()).await?;
+ 
+     Ok(true)
+ }
+diff --git a/sensor_mgmt/src/handler/data_ingest/mqtt.rs b/sensor_mgmt/src/handler/data_ingest/mqtt.rs
+index ffdc1a4..1ee88af 100644
+--- a/sensor_mgmt/src/handler/data_ingest/mqtt.rs
++++ b/sensor_mgmt/src/handler/data_ingest/mqtt.rs
+@@ -353,6 +353,7 @@ async fn start_mqtt_subscriber(
+                 let db_res = ingest_data_buisness_logic(
+                     keys.sensor_id,
+                     keys.api_key,
++                    None,
+                     p.payload.clone(),
+                     &state,
+                 )
+diff --git a/sensor_mgmt/src/handler/models/requests.rs b/sensor_mgmt/src/handler/models/requests.rs
+index 24d1728..77a7d43 100644
+--- a/sensor_mgmt/src/handler/models/requests.rs
++++ b/sensor_mgmt/src/handler/models/requests.rs
+@@ -169,6 +169,8 @@ impl QueryParam for DataLoadRequestColumn {
+ pub struct DataIngestRequestParams {
+     #[schema(schema_with = uuid_schema)]
+     pub key: Option<Uuid>,
++    /// LAB PROTOTYPE (minimal-fix): client-chosen id of this request; a retry with the same id is stored once.
++    pub ingest_id: Option<String>,
+ }
+ 
+ #[derive(Serialize, Deserialize, Debug, ToSchema, Clone)]
+diff --git a/sensor_mgmt/src/handler/sensor_hdl.rs b/sensor_mgmt/src/handler/sensor_hdl.rs
+index 3a23df5..0f384c7 100644
+--- a/sensor_mgmt/src/handler/sensor_hdl.rs
++++ b/sensor_mgmt/src/handler/sensor_hdl.rs
+@@ -1493,7 +1493,7 @@ pub mod tests {
+ 
+             let entry = SensorDataIngestEntry::from_json(payload, None);
+ 
+-            data_db::add_sensor_data(sensor_info.clone(), &vec![entry], state.clone()).await.unwrap();
++            data_db::add_sensor_data(sensor_info.clone(), &vec![entry], state.clone(), None).await.unwrap();
+         }
+ 
+         assert_eq!(load_data(sensor_id, &state).await.len(), 12);
+diff --git a/sensor_mgmt/src/test/sensors.rs b/sensor_mgmt/src/test/sensors.rs
+index a742222..711bf27 100644
+--- a/sensor_mgmt/src/test/sensors.rs
++++ b/sensor_mgmt/src/test/sensors.rs
+@@ -390,7 +390,7 @@ pub mod tests {
+                     payload["timestamp"] = json!(timestamp.format(TIMESTAMP_FORMAT).to_string());
+                 }
+ 
+-                data_db::add_sensor_data(Arc::from(sensor.clone()), &vec![entry], state.clone()).await.unwrap();
++                data_db::add_sensor_data(Arc::from(sensor.clone()), &vec![entry], state.clone(), None).await.unwrap();
+ 
+                 if sleep_ms != 0 && use_real_sleep{
+                     tokio::time::sleep(core::time::Duration::from_millis(sleep_ms)).await;
+diff --git a/services/node.js/app.js b/services/node.js/app.js
+index 1ee60ac..cb86f60 100644
+--- a/services/node.js/app.js
++++ b/services/node.js/app.js
+@@ -96,6 +96,12 @@ async function transform(ws, req) {
+       }),
+     );
+   } catch (err) {
++    // LAB PROTOTYPE (minimal-fix): an isolate disposed by the 128 MB limit must not stay cached,
++    // otherwise every later reading for this script fails until Node restarts (F4).
++    const runner = script_cache.get(req.script_id);
++    if (runner && runner.isolate.isDisposed) {
++      script_cache.delete(req.script_id);
++    }
+     sendError(ws, req, err);
+   }
+ 

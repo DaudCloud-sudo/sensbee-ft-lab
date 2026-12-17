@@ -1,0 +1,1 @@
+proposals/postgres-ft/patroni/failover-test.sh

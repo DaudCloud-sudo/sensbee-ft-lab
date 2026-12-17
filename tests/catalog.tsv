@@ -1,0 +1,16 @@
+# Test catalogue: the single source of the test IDs used by run.sh, demo.sh, the docs and the slides.
+# id<TAB>run.sh case(s), comma-separated<TAB>title
+F1	transform-kill	Node.js killed in the middle of a reading
+F2	transform-hang	Node.js frozen (alive, but not answering)
+F3	transform-burst	Node.js stopped while 130 readings arrive
+F4	transform-memory	User script uses too much memory
+F5	transform-endless,transform-slow	User script loops forever, or is slow
+F6	transform-backend-kill	Rust backend killed at 15 moments around the save
+F7	db-kill --retry	PostgreSQL killed for 5 s; senders resend
+F8	db-incremental-race	100 parallel +1 into a running total
+F9	db-kill	The only PostgreSQL goes down
+F10	db-pool-starvation	20 live dashboards open
+F11	db-mqtt-outage	MQTT readings while PostgreSQL is down
+F12	mqtt-broker-restart	Mosquitto (MQTT broker) restarted
+F13	two-backends	A second Rust backend on the same database
+PROOF	exactly-once	Acceptance test: 40 readings through 4 kinds of crash
