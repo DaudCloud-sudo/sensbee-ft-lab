@@ -1,0 +1,39 @@
+# Checks the harness itself. The fault tests need Docker with the SensBee stack and run on a lab machine
+# (bash ./run.sh <ID>); their evidence is committed and checked here.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntax
+        run: |
+          python3 -m py_compile tests/*.py tests/lab-tests/*.py
+          bash -n run.sh demo.sh scripts/*.sh
+      - name: Catalogue, cards and README agree
+        run: |
+          python3 -I -c "import sys; sys.path.insert(0, 'tests/lab-tests'); import demo_report as d; diff = set(d.CATALOG) ^ set(d.TESTS); sys.exit('catalog vs cards: %s' % diff if diff else 0)"
+          for id in $(awk -F'\t' '/^(F|PROOF)/ {print $1}' tests/catalog.tsv); do grep -q "^| $id |" README.md || { echo "README misses $id"; exit 1; }; done
+      - name: Evidence format
+        run: |
+          bad=0
+          for d in evidence/*/; do
+            for f in command.txt exit.txt image.txt result.jsonl stderr.txt; do
+              [ -f "$d$f" ] || { echo "missing $d$f"; bad=1; }
+            done
+          done
+          python3 -I scripts/check_evidence.py evidence
+          exit $bad
+      - name: No secrets
+        run: |
+          test ! -e .env
+          ! grep -rIlE 'eyJ[A-Za-z0-9_-]{10,}\.|LAB_DB_PASSWORD=[0-9a-f]{32}|BEGIN (RSA |EC )?PRIVATE KEY' --exclude-dir=.git .

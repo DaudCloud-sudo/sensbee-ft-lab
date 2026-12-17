@@ -1,5 +1,7 @@
 # sensbee-ft-lab
 
+[![ci](https://github.com/DaudCloud-sudo/sensbee-ft-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/DaudCloud-sudo/sensbee-ft-lab/actions/workflows/ci.yml)
+
 **Fault-tolerance lab for SensBee.** An isolated copy of SensBee (pinned in [`SENSBEE_PIN`](SENSBEE_PIN)) where we
 break one part on purpose and count readings **lost**, **saved twice**, and whether the sender got a **clear answer**.
 SensBee (MIT, DBIS@TU Ilmenau) is used unmodified; this repo only adds the test harness.
