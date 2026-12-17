@@ -1,0 +1,20 @@
+{
+    // Ctrl+Shift+P → "Tasks: Run Task". Test IDs as in tests/catalog.tsv.
+    "version": "2.0.0",
+    "inputs": [
+        { "id": "test", "type": "pickString", "description": "Test ID (tests/catalog.tsv)", "default": "F2",
+          "options": ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "PROOF"] },
+        { "id": "variant", "type": "pickString", "description": "Lab variant", "options": ["off", "on", "cachesync"] }
+    ],
+    "tasks": [
+        { "label": "Lab: start", "type": "shell", "command": "docker compose up -d --wait && bash ./run.sh known", "problemMatcher": [] },
+        { "label": "Lab: status", "type": "shell", "command": "docker compose ps", "problemMatcher": [] },
+        { "label": "Lab: switch variant", "type": "shell", "command": "scripts/proto.sh ${input:variant} && bash ./run.sh known", "problemMatcher": [] },
+        { "label": "Test: run (readable card)", "type": "shell", "command": "bash demo.sh ${input:test}", "problemMatcher": [], "group": { "kind": "test", "isDefault": true } },
+        { "label": "Test: run (raw JSON)", "type": "shell", "command": "bash ./run.sh ${input:test}", "problemMatcher": [] },
+        { "label": "Test: replay last results", "type": "shell", "command": "bash demo.sh show all", "problemMatcher": [] },
+        { "label": "DB: psql shell", "type": "shell", "command": "docker compose exec sb-postgres sh -c 'psql -U \"$POSTGRES_USER\" \"$POSTGRES_DB\"'", "problemMatcher": [] },
+        { "label": "Check: like CI", "type": "shell", "problemMatcher": [],
+          "command": "python3 -m py_compile tests/*.py tests/lab-tests/*.py && bash -n run.sh demo.sh scripts/*.sh && python3 -I scripts/check_evidence.py evidence && echo CI checks OK" }
+    ]
+}

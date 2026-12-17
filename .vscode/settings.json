@@ -1,0 +1,7 @@
+{
+    "python.analysis.extraPaths": ["tests/lab-tests"],
+    "files.associations": { "*.jsonl": "jsonl", "catalog.tsv": "plaintext" },
+    "files.readonlyInclude": { "source/**": true, "source-proto/**": true, "source-cachesync/**": true },
+    "search.exclude": { "source/**": true, "source-proto/**": true, "source-cachesync/**": true, "evidence/**": true },
+    "shellcheck.exclude": ["SC2086"]
+}

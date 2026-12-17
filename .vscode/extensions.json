@@ -1,0 +1,8 @@
+{
+    "recommendations": [
+        "ms-python.python", "charliermarsh.ruff", "rust-lang.rust-analyzer", "tamasfe.even-better-toml",
+        "dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "redhat.vscode-yaml", "timonwong.shellcheck",
+        "ms-azuretools.vscode-containers", "github.vscode-pull-request-github", "github.vscode-github-actions", "eamodio.gitlens", "mhutchie.git-graph",
+        "editorconfig.editorconfig", "usernamehw.errorlens", "davidanson.vscode-markdownlint"
+    ]
+}
